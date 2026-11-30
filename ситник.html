@@ -1,0 +1,1419 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Физика в движении — ЦЭ/ЦТ: полный тренажёр</title>
+<style>
+:root {
+    --bg-main: #0f172a;
+    --bg-card: #1e293b;
+    --bg-panel: #334155;
+    --accent: #38bdf8;
+    --accent-hover: #0284c7;
+    --success: #22c55e;
+    --danger: #ef4444;
+    --text-main: #f8fafc;
+    --text-muted: #94a3b8;
+}
+body.light {
+    --bg-main: #f1f5f9;
+    --bg-card: #ffffff;
+    --bg-panel: #e2e8f0;
+    --accent: #0284c7;
+    --accent-hover: #0369a1;
+    --success: #16a34a;
+    --danger: #dc2626;
+    --text-main: #0f172a;
+    --text-muted: #64748b;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+html, body { overflow-x: hidden; }
+body {
+    background-color: var(--bg-main);
+    color: var(--text-main);
+    line-height: 1.6;
+    padding-bottom: 40px;
+    min-height: 100vh;
+    transition: background 0.3s, color 0.3s;
+}
+
+header {
+    background: linear-gradient(135deg, var(--bg-card) 0%, var(--bg-main) 100%);
+    border-bottom: 1px solid var(--bg-panel);
+    padding: 20px 5%;
+    display: flex; justify-content: space-between; align-items: center;
+    flex-wrap: wrap; gap: 15px;
+}
+.logo { font-size: 1.5rem; font-weight: 700; color: var(--accent); display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.badge { background: rgba(56,189,248,0.15); color: var(--accent); padding: 4px 12px; border-radius: 20px; font-size: 0.85rem; border: 1px solid rgba(56,189,248,0.3); }
+.author { color: var(--text-muted); font-size: 0.9rem; }
+
+.header-right { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.score-badge {
+    background: linear-gradient(135deg, rgba(34,197,94,0.2), rgba(56,189,248,0.2));
+    border: 1px solid var(--success); color: #86efac;
+    padding: 8px 18px; border-radius: 20px; font-weight: 700; font-size: 1rem;
+    display: flex; align-items: center; gap: 8px; transition: 0.3s;
+}
+body.light .score-badge { color: #15803d; }
+.score-badge.pulse { animation: pulse 0.5s ease; }
+@keyframes pulse { 0% { transform: scale(1); } 50% { transform: scale(1.15); } 100% { transform: scale(1); } }
+.icon-btn {
+    background: var(--bg-card); border: 1px solid var(--bg-panel); color: var(--text-main);
+    padding: 8px 14px; border-radius: 8px; cursor: pointer; font-size: 0.9rem; transition: 0.2s;
+}
+.icon-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+.timer-bar { background: var(--bg-card); border-bottom: 1px solid var(--bg-panel); padding: 8px 5%; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; font-size: 0.9rem; }
+.timer { color: var(--text-muted); }
+.timer.warning { color: var(--danger); font-weight: 700; animation: pulse 1s infinite; }
+
+.filters { display: flex; gap: 8px; padding: 15px 5% 0; flex-wrap: wrap; }
+.filter-btn {
+    background: var(--bg-card); color: var(--text-muted);
+    border: 1px solid var(--bg-panel); padding: 6px 14px; border-radius: 20px;
+    cursor: pointer; font-size: 0.85rem; transition: 0.2s;
+}
+.filter-btn.active, .filter-btn:hover { background: var(--accent); color: #0f172a; border-color: var(--accent); }
+
+.tabs { display: flex; gap: 8px; padding: 15px 5% 0; flex-wrap: wrap; }
+.tab-btn {
+    background: var(--bg-card); color: var(--text-muted);
+    border: 1px solid var(--bg-panel); padding: 10px 16px; border-radius: 10px;
+    cursor: pointer; font-weight: 600; transition: all 0.2s; font-size: 0.85rem;
+    position: relative;
+}
+.tab-btn.active, .tab-btn:hover { background: var(--accent); color: #0f172a; border-color: var(--accent); }
+.tab-btn.done::after {
+    content: '✓'; position: absolute; top: -5px; right: -5px;
+    background: var(--success); color: #0f172a; width: 18px; height: 18px;
+    border-radius: 50%; font-size: 0.7rem; display: flex; align-items: center; justify-content: center; font-weight: 900;
+}
+
+.container {
+    max-width: 1300px; margin: 20px auto; padding: 0 5%;
+    display: grid; grid-template-columns: 1.4fr 1fr; gap: 25px;
+}
+@media (max-width: 950px) { .container { grid-template-columns: 1fr; } }
+
+.card {
+    background: var(--bg-card); border-radius: 16px; padding: 24px;
+    border: 1px solid var(--bg-panel); box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+}
+h2 { font-size: 1.25rem; margin-bottom: 15px; color: var(--accent); display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
+
+canvas#simCanvas { width: 100%; height: 340px; background: var(--bg-main); border-radius: 12px; border: 1px solid var(--bg-panel); display: block; }
+@media (max-width: 600px) { canvas#simCanvas { height: 240px; } }
+
+.controls {
+    margin-top: 18px; display: grid; grid-template-columns: 1fr 1fr; gap: 15px;
+    background: rgba(15,23,42,0.4); padding: 15px; border-radius: 12px;
+}
+body.light .controls { background: rgba(226,232,240,0.5); }
+.control-group label { display: flex; justify-content: space-between; font-size: 0.9rem; margin-bottom: 6px; color: var(--text-muted); }
+.control-group label span { color: var(--text-main); font-weight: 700; }
+input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer; }
+
+.btn-group { grid-column: 1 / -1; display: flex; gap: 10px; margin-top: 5px; flex-wrap: wrap; }
+button.action {
+    flex: 1; min-width: 100px; padding: 12px; border: none; border-radius: 8px; font-weight: 700;
+    cursor: pointer; transition: 0.2s; font-size: 0.95rem;
+}
+.btn-play { background: var(--accent); color: #0f172a; }
+.btn-play:hover { background: var(--accent-hover); color: #fff; }
+.btn-reset { background: var(--bg-panel); color: var(--text-main); }
+.btn-reset:hover { opacity: 0.85; }
+.btn-speak { background: linear-gradient(135deg, #8b5cf6, #6d28d9); color: #fff; }
+
+.telemetry { margin-top: 15px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; text-align: center; }
+.tele-box { background: var(--bg-main); padding: 10px; border-radius: 8px; border: 1px solid var(--bg-panel); }
+.tele-box small { display: block; color: var(--text-muted); font-size: 0.75rem; }
+.tele-box strong { font-size: 1.1rem; color: var(--success); }
+
+.task-text { background: var(--bg-main); padding: 16px; border-radius: 10px; border-left: 4px solid var(--accent); margin-bottom: 18px; font-size: 0.98rem; }
+
+.part-a { background: var(--bg-main); border-radius: 10px; padding: 16px; border-left: 4px solid #f59e0b; margin-bottom: 18px; }
+.part-a .part-label { color: #f59e0b; font-weight: 700; font-size: 0.85rem; margin-bottom: 8px; }
+.option {
+    display: flex; align-items: center; gap: 10px; padding: 10px 12px;
+    border: 1px solid var(--bg-panel); border-radius: 8px; margin-bottom: 8px;
+    cursor: pointer; transition: 0.2s; font-size: 0.95rem;
+}
+.option:hover { border-color: var(--accent); background: rgba(56,189,248,0.05); }
+.option input { accent-color: var(--accent); cursor: pointer; }
+.option.correct { background: rgba(34,197,94,0.15); border-color: var(--success); }
+.option.wrong { background: rgba(239,68,68,0.15); border-color: var(--danger); }
+.option.locked { pointer-events: none; }
+
+.part-b { background: var(--bg-main); border-radius: 10px; padding: 16px; border-left: 4px solid var(--accent); margin-bottom: 18px; }
+.part-b .part-label { color: var(--accent); font-weight: 700; font-size: 0.85rem; margin-bottom: 8px; }
+
+.answer-box { display: flex; gap: 10px; margin-bottom: 12px; flex-wrap: wrap; }
+.answer-box input {
+    flex: 1; min-width: 150px; padding: 12px; border-radius: 8px; border: 1px solid var(--bg-panel);
+    background: var(--bg-card); color: var(--text-main); font-size: 1rem;
+}
+
+.feedback { padding: 10px; border-radius: 8px; margin-bottom: 10px; display: none; font-weight: 600; font-size: 0.92rem; }
+.feedback.ok { display: block; background: rgba(34,197,94,0.2); border: 1px solid var(--success); color: #86efac; }
+body.light .feedback.ok { color: #15803d; }
+.feedback.err { display: block; background: rgba(239,68,68,0.2); border: 1px solid var(--danger); color: #fca5a5; }
+body.light .feedback.err { color: #b91c1c; }
+
+.solution-block {
+    display: none; background: var(--bg-main); padding: 15px; border-radius: 10px;
+    margin-top: 15px; font-size: 0.92rem; border: 1px dashed var(--bg-panel); white-space: pre-line;
+}
+
+.stats-box {
+    background: var(--bg-main); border: 1px solid var(--bg-panel); border-radius: 10px;
+    padding: 14px; margin-bottom: 18px; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; text-align: center;
+}
+.stats-box .stat-item small { display: block; color: var(--text-muted); font-size: 0.75rem; }
+.stats-box .stat-item strong { font-size: 1.15rem; color: var(--accent); }
+.stats-box .stat-item.a strong { color: #f59e0b; }
+
+.history-box {
+    background: var(--bg-main); border: 1px solid var(--bg-panel); border-radius: 10px;
+    padding: 10px; margin-bottom: 15px; font-size: 0.85rem; color: var(--text-muted);
+}
+.history-box .history-line { display: flex; justify-content: space-between; padding: 3px 0; }
+
+.reset-score-btn {
+    background: transparent; border: 1px solid var(--bg-panel); color: var(--text-muted);
+    padding: 6px 14px; border-radius: 8px; font-size: 0.8rem; cursor: pointer; transition: 0.2s;
+}
+.reset-score-btn:hover { border-color: var(--danger); color: var(--danger); }
+
+.modal-overlay {
+    display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.8);
+    z-index: 1000; align-items: center; justify-content: center; padding: 20px;
+}
+.modal-overlay.show { display: flex; }
+.modal {
+    background: var(--bg-card); border-radius: 16px; padding: 30px; max-width: 500px; width: 100%;
+    border: 1px solid var(--bg-panel); box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+    max-height: 90vh; overflow-y: auto;
+}
+.modal h2 { color: var(--accent); margin-bottom: 15px; }
+.modal .exam-stats { background: var(--bg-main); padding: 15px; border-radius: 10px; margin-bottom: 15px; }
+.modal .exam-stats div { padding: 5px 0; }
+.modal .exam-stats strong { color: var(--success); font-size: 1.2rem; }
+.modal button { width: 100%; margin-top: 10px; }
+.exam-timer { font-size: 1.5rem; font-weight: 700; color: var(--accent); text-align: center; margin: 10px 0; }
+
+.hint-text { color: #f59e0b; font-size: 0.88rem; margin-top: 6px; display: none; }
+.hint-text.show { display: block; }
+</style>
+</head>
+<body>
+
+<header>
+    <div class="logo">⚡ Физика в движении <span class="badge">ЦЭ / ЦТ</span></div>
+    <div class="author">Ситник Христина Николаевна</div>
+    <div class="header-right">
+        <div class="score-badge" id="score-badge">🏆 Баллы: <span id="score-total">0</span></div>
+        <button class="icon-btn" onclick="toggleTheme()" id="theme-btn">🌙 Тема</button>
+        <button class="icon-btn" onclick="startExam()">🎓 Экзамен</button>
+        <button class="icon-btn" onclick="exportReport()">📄 Отчёт</button>
+    </div>
+</header>
+
+<div class="timer-bar">
+    <div class="timer" id="timer-display">⏱ Время на задачу: 2:00</div>
+    <div style="color: var(--text-muted); font-size: 0.85rem;">Ситник Христина Николаевна • Тренажёр ЦЭ/ЦТ</div>
+</div>
+
+<div class="filters" id="filters"></div>
+<div class="tabs" id="tabs"></div>
+
+<div class="container">
+    <div class="card">
+        <h2><span id="sim-title">Интерактивная модель</span><span class="badge" id="sim-mode">Canvas 2D</span></h2>
+        <canvas id="simCanvas" width="700" height="340"></canvas>
+        <div class="controls" id="controls-container"></div>
+        <div class="telemetry">
+            <div class="tele-box"><small id="tele1-label">—</small><strong id="tele1-val">—</strong></div>
+            <div class="tele-box"><small id="tele2-label">—</small><strong id="tele2-val">—</strong></div>
+            <div class="tele-box"><small id="tele3-label">—</small><strong id="tele3-val">—</strong></div>
+        </div>
+    </div>
+
+    <div class="card">
+        <h2>Задание ЦЭ / ЦТ
+            <button class="reset-score-btn" onclick="resetScore()">Сбросить счёт</button>
+        </h2>
+
+        <div class="stats-box">
+            <div class="stat-item a"><small>Баллы за часть A</small><strong id="score-a-task">0 / 1</strong></div>
+            <div class="stat-item b"><small>Баллы за часть B</small><strong id="score-b-task">0 / 2</strong></div>
+        </div>
+
+        <div class="history-box" id="history-box">
+            <div class="history-line"><span>Часть A:</span><span id="history-a">—</span></div>
+            <div class="history-line"><span>Часть B:</span><span id="history-b">—</span></div>
+        </div>
+
+        <div class="task-text" id="task-desc"></div>
+
+        <div class="part-a">
+            <div class="part-label">ЧАСТЬ A — 1 балл</div>
+            <div id="options-container"></div>
+            <div id="feedback-a" class="feedback"></div>
+        </div>
+
+        <div class="part-b">
+            <div class="part-label">ЧАСТЬ B — 2 балла</div>
+            <div class="answer-box">
+                <input type="number" id="user-answer" placeholder="Введите ответ..." step="any">
+                <button class="action btn-play" style="flex: 0.5;" onclick="checkAnswerB()">Проверить</button>
+            </div>
+            <div class="hint-text" id="hint-text">💡 Подсказка: <span id="hint-content"></span></div>
+            <div id="feedback-b" class="feedback"></div>
+        </div>
+
+        <button class="action btn-reset" style="width: 100%;" onclick="toggleSolution()">📖 Разбор</button>
+        <div class="solution-block" id="solution-text"></div>
+    </div>
+</div>
+
+<div class="modal-overlay" id="exam-modal">
+    <div class="modal">
+        <h2 id="exam-title">🎓 Режим экзамена</h2>
+        <div id="exam-content"></div>
+    </div>
+</div>
+
+<script>
+/* ================================================================
+   ДАННЫЕ 15 ЗАДАЧ
+   ================================================================ */
+const TOPICS = ['Механика', 'Молекулярная', 'Электричество', 'Оптика', 'Квантовая'];
+
+function rnd(min, max, step = 1) {
+    const steps = Math.round((max - min) / step);
+    return +(min + Math.floor(Math.random() * (steps + 1)) * step).toFixed(2);
+}
+
+const tasks = [
+    {
+        title: "Кинематика: разгон", topic: "Механика",
+        mode: "Кинематика: равноускоренное движение",
+        descriptionFn: (p) => `Автомобиль начинает движение из состояния покоя с ускорением a = ${p.a1} м/с².`,
+        optionsFn: (p) => {
+            const S = p.a1 * p.t1 * p.t1 / 2;
+            return [`S = ${(S * 0.4).toFixed(1)} м`, `S = ${S.toFixed(1)} м`, `S = ${(S * 2).toFixed(1)} м`, `S = ${(S * 1.5).toFixed(1)} м`];
+        },
+        correctOption: 1,
+        bQuestionFn: (p) => `Какой путь S он пройдёт за t = ${p.t1} с? Ответ в метрах.`,
+        answerFn: (p) => p.a1 * p.t1 * p.t1 / 2,
+        toleranceFn: (p) => Math.max(0.5, p.a1 * p.t1 * p.t1 / 2 * 0.02),
+        teleLabels: ["Ускорение (a)", "Путь (S)", "Скорость (v)"],
+        paramsFn: () => [
+            { id: "a1", label: "Ускорение (м/с²)", min: 0.5, max: 6, step: 0.1, value: rnd(1, 5, 0.5) },
+            { id: "t1", label: "Время (с)", min: 1, max: 10, step: 0.5, value: rnd(2, 8, 1) }
+        ],
+        solutionFn: (p) => `S = a·t²/2 = ${p.a1}·${p.t1}²/2 = ${(p.a1*p.t1*p.t1/2).toFixed(2)} м.\nv = a·t = ${(p.a1*p.t1).toFixed(2)} м/с.\nОтвет: ${(p.a1*p.t1*p.t1/2).toFixed(2)} м.`,
+        hintFn: (p) => `Формула: S = a·t²/2, где a = ${p.a1} м/с², t = ${p.t1} с.`,
+        draw: (W, H, p, running, simTime) => {
+            const S = p.a1 * p.t1 * p.t1 / 2;
+            const originX = 40, originY = H - 60, roadW = W - 80;
+            const scale = roadW / Math.max(S, 1);
+            ctx.fillStyle = getCssVar('--bg-panel'); ctx.fillRect(originX, originY, roadW, 20);
+            let pos = running ? Math.min(0.5 * p.a1 * simTime * simTime, S) : 0;
+            const bx = originX + pos * scale;
+            ctx.fillStyle = '#22c55e'; ctx.fillRect(bx - 15, originY - 25, 30, 18);
+            drawMiniGraph(W - 180, 30, 150, 70, (t) => Math.min(p.a1 * t, p.a1 * p.t1), 0, p.t1, 'v(t)');
+            setTele(0, p.a1.toFixed(1) + ' м/с²');
+            setTele(1, pos.toFixed(1) + ' м');
+            setTele(2, (running ? Math.min(p.a1 * simTime, p.a1 * p.t1) : 0).toFixed(1) + ' м/с');
+            return running && simTime > p.t1;
+        }
+    },
+    {
+        title: "Динамика: II закон Ньютона", topic: "Механика",
+        mode: "Динамика: сила и ускорение",
+        descriptionFn: (p) => `На тело массой m = ${p.m2} кг действует сила F = ${p.F2} Н.`,
+        optionsFn: (p) => {
+            const a = p.F2 / p.m2;
+            return [`a = ${(a * 4).toFixed(2)} м/с²`, `a = ${a.toFixed(2)} м/с²`, `a = ${(a / 2).toFixed(2)} м/с²`, `a = ${(a * 3).toFixed(2)} м/с²`];
+        },
+        correctOption: 1,
+        bQuestionFn: (p) => `Найдите ускорение a (в м/с²).`,
+        answerFn: (p) => p.F2 / p.m2,
+        toleranceFn: (p) => Math.max(0.1, p.F2 / p.m2 * 0.02),
+        teleLabels: ["Сила (F)", "Ускорение (a)", "Путь за 3 с"],
+        paramsFn: () => [
+            { id: "m2", label: "Масса (кг)", min: 1, max: 10, step: 0.5, value: rnd(2, 8, 0.5) },
+            { id: "F2", label: "Сила (Н)", min: 2, max: 30, step: 1, value: rnd(5, 25, 1) }
+        ],
+        solutionFn: (p) => `a = F/m = ${p.F2}/${p.m2} = ${(p.F2/p.m2).toFixed(2)} м/с².\nОтвет: ${(p.F2/p.m2).toFixed(2)} м/с².`,
+        hintFn: (p) => `Второй закон Ньютона: a = F/m.`,
+        draw: (W, H, p, running, simTime) => {
+            const a = p.F2 / p.m2, tMax = 3, S = a * tMax * tMax / 2;
+            const originX = 60, originY = H - 70, roadW = W - 120;
+            const scale = roadW / Math.max(S, 1);
+            ctx.fillStyle = getCssVar('--bg-panel'); ctx.fillRect(originX, originY, roadW, 20);
+            let pos = running ? Math.min(0.5 * a * simTime * simTime, S) : 0;
+            const bx = originX + pos * scale;
+            ctx.fillStyle = '#22c55e'; ctx.fillRect(bx - 20, originY - 40, 40, 40);
+            setTele(0, p.F2 + ' Н');
+            setTele(1, a.toFixed(2) + ' м/с²');
+            setTele(2, pos.toFixed(1) + ' м');
+            return running && simTime > tMax;
+        }
+    },
+    {
+        title: "Баллистика", topic: "Механика",
+        mode: "Баллистика: тело под углом",
+        descriptionFn: (p) => `Тело брошено со скоростью v₀ = ${p.v0} м/с под углом α = ${p.angle}°, g = 10 м/с².`,
+        optionsFn: (p) => {
+            const a = p.angle * Math.PI / 180;
+            const L = p.v0 * p.v0 * Math.sin(2 * a) / 10;
+            return [`L ≈ ${(L * 0.6).toFixed(1)} м`, `L ≈ ${L.toFixed(1)} м`, `L ≈ ${(L * 1.2).toFixed(1)} м`, `L ≈ ${(L * 0.5).toFixed(1)} м`];
+        },
+        correctOption: 1,
+        bQuestionFn: (p) => `Найдите дальность полёта L (в метрах).`,
+        answerFn: (p) => p.v0 * p.v0 * Math.sin(2 * p.angle * Math.PI / 180) / 10,
+        toleranceFn: () => 0.5,
+        teleLabels: ["Дальность (L)", "Высота (H)", "Время (t)"],
+        paramsFn: () => [
+            { id: "v0", label: "v₀ (м/с)", min: 5, max: 40, step: 1, value: rnd(15, 30, 1) },
+            { id: "angle", label: "α (°)", min: 15, max: 75, step: 5, value: rnd(20, 60, 5) }
+        ],
+        solutionFn: (p) => {
+            const L = p.v0 * p.v0 * Math.sin(2 * p.angle * Math.PI / 180) / 10;
+            return `L = v₀²·sin2α/g = ${p.v0}²·sin(${2*p.angle}°)/10 ≈ ${L.toFixed(1)} м.\nОтвет: ${L.toFixed(1)} м.`;
+        },
+        hintFn: (p) => `Формула: L = v₀²·sin(2α)/g.`,
+        draw: (W, H, p, running, simTime) => {
+            const angle = p.angle * Math.PI / 180, g = 10;
+            const vx = p.v0 * Math.cos(angle), vy = p.v0 * Math.sin(angle);
+            const tTotal = 2 * vy / g, L = vx * tTotal, Hmax = vy * vy / (2 * g);
+            const scaleX = (W - 100) / Math.max(L, 10), scaleY = (H - 100) / Math.max(Hmax, 5);
+            const originX = 50, originY = H - 50;
+            ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2; ctx.beginPath();
+            for (let t = 0; t <= tTotal; t += tTotal / 100) {
+                const px = originX + vx * t * scaleX, py = originY - (vy * t - 0.5 * g * t * t) * scaleY;
+                t === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py);
+            }
+            ctx.stroke();
+            if (running && simTime <= tTotal) {
+                const x = vx * simTime, y = vy * simTime - 0.5 * g * simTime * simTime;
+                ctx.fillStyle = '#22c55e';
+                ctx.beginPath(); ctx.arc(originX + x * scaleX, originY - y * scaleY, 8, 0, 2 * Math.PI); ctx.fill();
+            }
+            setTele(0, L.toFixed(1) + ' м');
+            setTele(1, Hmax.toFixed(1) + ' м');
+            setTele(2, tTotal.toFixed(1) + ' с');
+            return running && simTime > tTotal;
+        }
+    },
+    {
+        title: "Импульс: сохранение", topic: "Механика",
+        mode: "Закон сохранения импульса",
+        descriptionFn: (p) => `Два тела m₁ = ${p.m1} кг и m₂ = 3 кг движутся навстречу со скоростями v₁ = ${p.v1} м/с и v₂ = 2 м/с. После неупругого столкновения движутся вместе.`,
+        optionsFn: (p) => {
+            const v = Math.abs(p.m1 * p.v1 - 3 * 2) / (p.m1 + 3);
+            return [`v = ${v.toFixed(2)} м/с`, `v = ${(v * 2).toFixed(2)} м/с`, `v = ${(v * 0.5).toFixed(2)} м/с`, `v = ${(v * 1.5).toFixed(2)} м/с`];
+        },
+        correctOption: 0,
+        bQuestionFn: (p) => `Найдите скорость тел после столкновения (в м/с).`,
+        answerFn: (p) => Math.abs(p.m1 * p.v1 - 3 * 2) / (p.m1 + 3),
+        toleranceFn: () => 0.1,
+        teleLabels: ["Импульс до", "Импульс после", "Скорость"],
+        paramsFn: () => [
+            { id: "m1", label: "m₁ (кг)", min: 1, max: 5, step: 0.5, value: rnd(1, 4, 0.5) },
+            { id: "v1", label: "v₁ (м/с)", min: 1, max: 10, step: 0.5, value: rnd(2, 8, 0.5) }
+        ],
+        solutionFn: (p) => {
+            const v = Math.abs(p.m1 * p.v1 - 3 * 2) / (p.m1 + 3);
+            return `m₁v₁ − m₂v₂ = (m₁+m₂)v\nv = ${v.toFixed(2)} м/с.\nОтвет: ${v.toFixed(2)} м/с.`;
+        },
+        hintFn: (p) => `Импульс до = импульс после: m₁v₁ − m₂v₂ = (m₁+m₂)v.`,
+        draw: (W, H, p, running, simTime) => {
+            const v = Math.abs(p.m1 * p.v1 - 3 * 2) / (p.m1 + 3);
+            const cy = H / 2;
+            ctx.fillStyle = '#22c55e'; ctx.fillRect(80, cy - 60, 50, 30);
+            ctx.fillStyle = '#38bdf8'; ctx.fillRect(W - 150, cy + 20, 50, 30);
+            ctx.fillStyle = getCssVar('--text-muted'); ctx.font = '14px Segoe UI';
+            ctx.fillText(`m₁=${p.m1} кг, v₁=${p.v1} м/с`, 80, cy - 75);
+            ctx.fillText(`m₂=3 кг, v₂=2 м/с`, W - 150, cy + 70);
+            if (running && simTime > 2) {
+                ctx.fillStyle = '#f59e0b'; ctx.fillRect(W / 2 - 40, cy - 15, 80, 40);
+                ctx.fillStyle = '#0f172a'; ctx.font = 'bold 14px Segoe UI';
+                ctx.fillText(`v = ${v.toFixed(1)} м/с`, W / 2 - 30, cy + 8);
+            }
+            setTele(0, (p.m1 * p.v1).toFixed(1) + ' кг·м/с');
+            setTele(1, ((p.m1 + 3) * v).toFixed(1) + ' кг·м/с');
+            setTele(2, v.toFixed(2) + ' м/с');
+            return running && simTime > 4;
+        }
+    },
+    {
+        title: "Энергия: кинетическая", topic: "Механика",
+        mode: "Кинетическая энергия",
+        descriptionFn: (p) => `Тело массой m = ${p.m4} кг движется со скоростью v = ${p.v4} м/с.`,
+        optionsFn: (p) => {
+            const Ek = p.m4 * p.v4 * p.v4 / 2;
+            return [`Ek = ${(Ek * 0.5).toFixed(0)} Дж`, `Ek = ${Ek.toFixed(0)} Дж`, `Ek = ${(Ek * 2).toFixed(0)} Дж`, `Ek = ${(Ek * 0.25).toFixed(0)} Дж`];
+        },
+        correctOption: 1,
+        bQuestionFn: (p) => `Найдите кинетическую энергию Ek (в Дж).`,
+        answerFn: (p) => p.m4 * p.v4 * p.v4 / 2,
+        toleranceFn: (p) => Math.max(1, p.m4 * p.v4 * p.v4 / 2 * 0.02),
+        teleLabels: ["Масса (m)", "Скорость (v)", "Ek (Дж)"],
+        paramsFn: () => [
+            { id: "m4", label: "Масса (кг)", min: 0.5, max: 10, step: 0.5, value: rnd(1, 6, 0.5) },
+            { id: "v4", label: "Скорость (м/с)", min: 1, max: 20, step: 0.5, value: rnd(3, 12, 0.5) }
+        ],
+        solutionFn: (p) => {
+            const Ek = p.m4 * p.v4 * p.v4 / 2;
+            return `Ek = mv²/2 = ${p.m4}·${p.v4}²/2 = ${Ek.toFixed(1)} Дж.\nОтвет: ${Ek.toFixed(1)} Дж.`;
+        },
+        hintFn: (p) => `Формула: Ek = m·v²/2.`,
+        draw: (W, H, p, running, simTime) => {
+            const Ek = p.m4 * p.v4 * p.v4 / 2;
+            const originY = H - 60;
+            ctx.fillStyle = getCssVar('--bg-panel'); ctx.fillRect(60, originY, W - 120, 20);
+            let pos = running ? Math.min(p.v4 * simTime, 5) : 0;
+            ctx.fillStyle = '#22c55e';
+            ctx.beginPath(); ctx.arc(60 + (pos / 5) * (W - 120), originY - 20, 18, 0, 2 * Math.PI); ctx.fill();
+            const barH = Math.min(Ek * 2, 200);
+            ctx.fillStyle = 'rgba(56,189,248,0.3)'; ctx.fillRect(W - 60, originY - barH, 30, barH);
+            setTele(0, p.m4 + ' кг');
+            setTele(1, p.v4 + ' м/с');
+            setTele(2, Ek.toFixed(0) + ' Дж');
+            return running && simTime > 5 / p.v4;
+        }
+    },
+    {
+        title: "Мощность", topic: "Механика",
+        mode: "Работа и мощность",
+        descriptionFn: (p) => `Сила F = ${p.F10} Н перемещает тело на S = ${p.S10} м за t = 5 с.`,
+        optionsFn: (p) => {
+            const N = p.F10 * p.S10 / 5;
+            return [`N = ${(N * 2).toFixed(0)} Вт`, `N = ${N.toFixed(0)} Вт`, `N = ${(N * 0.5).toFixed(0)} Вт`, `N = ${(N * 1.5).toFixed(0)} Вт`];
+        },
+        correctOption: 1,
+        bQuestionFn: (p) => `Найдите мощность N (в Вт).`,
+        answerFn: (p) => p.F10 * p.S10 / 5,
+        toleranceFn: (p) => Math.max(2, p.F10 * p.S10 / 5 * 0.02),
+        teleLabels: ["Работа (A)", "Время (t)", "Мощность (N)"],
+        paramsFn: () => [
+            { id: "F10", label: "F (Н)", min: 5, max: 200, step: 5, value: rnd(20, 100, 5) },
+            { id: "S10", label: "S (м)", min: 1, max: 50, step: 1, value: rnd(5, 30, 1) }
+        ],
+        solutionFn: (p) => {
+            const A = p.F10 * p.S10, N = A / 5;
+            return `A = F·S = ${p.F10}·${p.S10} = ${A} Дж.\nN = A/t = ${A}/5 = ${N} Вт.\nОтвет: ${N} Вт.`;
+        },
+        hintFn: (p) => `A = F·S, N = A/t.`,
+        draw: (W, H, p, running, simTime) => {
+            const A = p.F10 * p.S10, N = A / 5;
+            const originY = H - 60;
+            ctx.fillStyle = getCssVar('--bg-panel'); ctx.fillRect(60, originY, W - 120, 20);
+            let pos = running ? Math.min((p.S10 / 5) * simTime, p.S10) : 0;
+            const bx = 60 + (pos / p.S10) * (W - 120);
+            ctx.fillStyle = '#22c55e'; ctx.fillRect(bx - 25, originY - 40, 50, 40);
+            setTele(0, A + ' Дж');
+            setTele(1, '5 с');
+            setTele(2, N + ' Вт');
+            return running && simTime > 5;
+        }
+    },
+    {
+        title: "Мол. физика: уравнение состояния", topic: "Молекулярная",
+        mode: "Уравнение Менделеева-Клапейрона",
+        descriptionFn: (p) => `Газ в сосуде V = ${p.V7} л при T = 300 К и p = ${p.p7} кПа. R = 8.31.`,
+        optionsFn: (p) => {
+            const nu = p.p7 * 1000 * p.V7 / 1000 / (8.31 * 300);
+            return [`ν ≈ ${nu.toFixed(2)} моль`, `ν ≈ ${(nu * 10).toFixed(2)} моль`, `ν ≈ ${(nu * 0.1).toFixed(2)} моль`, `ν ≈ ${(nu * 5).toFixed(2)} моль`];
+        },
+        correctOption: 0,
+        bQuestionFn: (p) => `Найдите количество вещества ν (в молях).`,
+        answerFn: (p) => p.p7 * 1000 * p.V7 / 1000 / (8.31 * 300),
+        toleranceFn: () => 0.05,
+        teleLabels: ["Давление (p)", "Объём (V)", "ν (моль)"],
+        paramsFn: () => [
+            { id: "p7", label: "p (кПа)", min: 50, max: 300, step: 10, value: rnd(80, 200, 10) },
+            { id: "V7", label: "V (л)", min: 1, max: 50, step: 1, value: rnd(5, 30, 1) }
+        ],
+        solutionFn: (p) => {
+            const nu = p.p7 * 1000 * p.V7 / 1000 / (8.31 * 300);
+            return `pV = νRT  ⇒  ν = pV/(RT)\nν = ${p.p7}000·${p.V7/1000}/(8.31·300) ≈ ${nu.toFixed(2)} моль.\nОтвет: ${nu.toFixed(2)} моль.`;
+        },
+        hintFn: (p) => `Уравнение Менделеева-Клапейрона: pV = νRT.`,
+        draw: (W, H, p, running, simTime) => {
+            const nu = p.p7 * 1000 * p.V7 / 1000 / (8.31 * 300);
+            ctx.fillStyle = getCssVar('--text-muted'); ctx.font = '14px Segoe UI';
+            ctx.fillText(`p = ${p.p7} кПа`, 40, 40);
+            ctx.fillText(`V = ${p.V7} л`, 40, 70);
+            ctx.fillStyle = getCssVar('--accent'); ctx.font = 'bold 24px Segoe UI';
+            ctx.fillText(`ν ≈ ${nu.toFixed(2)} моль`, W/2 - 80, H/2);
+            setTele(0, p.p7 + ' кПа');
+            setTele(1, p.V7 + ' л');
+            setTele(2, nu.toFixed(2) + ' моль');
+            return false;
+        }
+    },
+    {
+        title: "Термодинамика: нагревание", topic: "Молекулярная",
+        mode: "Количество теплоты при нагревании",
+        descriptionFn: (p) => `Вода массой m = ${p.m5} кг нагревается на Δt = ${p.dT5} °C. c = 4200 Дж/(кг·°C).`,
+        optionsFn: (p) => {
+            const Q = 4200 * p.m5 * p.dT5 / 1000;
+            return [`Q = ${(Q * 0.5).toFixed(0)} кДж`, `Q = ${Q.toFixed(0)} кДж`, `Q = ${(Q * 2).toFixed(0)} кДж`, `Q = ${(Q * 0.25).toFixed(0)} кДж`];
+        },
+        correctOption: 1,
+        bQuestionFn: (p) => `Найдите Q (в кДж).`,
+        answerFn: (p) => 4200 * p.m5 * p.dT5 / 1000,
+        toleranceFn: (p) => Math.max(3, 4200 * p.m5 * p.dT5 / 1000 * 0.02),
+        teleLabels: ["Масса (m)", "ΔT (°C)", "Q (кДж)"],
+        paramsFn: () => [
+            { id: "m5", label: "Масса (кг)", min: 0.5, max: 5, step: 0.5, value: rnd(1, 4, 0.5) },
+            { id: "dT5", label: "Δt (°C)", min: 10, max: 80, step: 5, value: rnd(20, 60, 10) }
+        ],
+        solutionFn: (p) => {
+            const Q = 4200 * p.m5 * p.dT5 / 1000;
+            return `Q = cmΔt = 4200·${p.m5}·${p.dT5} = ${Q*1000} Дж = ${Q.toFixed(0)} кДж.\nОтвет: ${Q.toFixed(0)} кДж.`;
+        },
+        hintFn: (p) => `Формула: Q = c·m·Δt.`,
+        draw: (W, H, p, running, simTime) => {
+            const Q = 4200 * p.m5 * p.dT5 / 1000;
+            const cx = W/2, cy = H/2 + 40, vw = 200, vh = 160;
+            ctx.strokeStyle = getCssVar('--bg-panel'); ctx.lineWidth = 4;
+            ctx.beginPath(); ctx.moveTo(cx-vw/2, cy-vh); ctx.lineTo(cx-vw/2, cy); ctx.lineTo(cx+vw/2, cy); ctx.lineTo(cx+vw/2, cy-vh); ctx.stroke();
+            const level = 0.3 + 0.6 * (p.dT5 / 80);
+            ctx.fillStyle = 'rgba(56,189,248,0.4)';
+            ctx.fillRect(cx-vw/2+4, cy-vh*level, vw-8, vh*level-4);
+            setTele(0, p.m5 + ' кг');
+            setTele(1, p.dT5 + ' °C');
+            setTele(2, Q.toFixed(0) + ' кДж');
+            return false;
+        }
+    },
+    {
+        title: "Газовые законы: изобара", topic: "Молекулярная",
+        mode: "Изобарный процесс",
+        descriptionFn: (p) => `Газ при T₁ = ${p.T1_9} К занимает V₁ = 2 л. При p = const нагрели до T₂ = ${p.T2_9} К.`,
+        optionsFn: (p) => {
+            const V2 = 2 * p.T2_9 / p.T1_9;
+            return [`V₂ = ${(V2 * 0.5).toFixed(1)} л`, `V₂ = ${V2.toFixed(1)} л`, `V₂ = ${(V2 * 2).toFixed(1)} л`, `V₂ = ${(V2 * 1.5).toFixed(1)} л`];
+        },
+        correctOption: 1,
+        bQuestionFn: (p) => `Найдите V₂ (в литрах).`,
+        answerFn: (p) => 2 * p.T2_9 / p.T1_9,
+        toleranceFn: () => 0.1,
+        teleLabels: ["T₁ (К)", "T₂ (К)", "V₂ (л)"],
+        paramsFn: () => [
+            { id: "T1_9", label: "T₁ (К)", min: 200, max: 500, step: 10, value: rnd(250, 400, 10) },
+            { id: "T2_9", label: "T₂ (К)", min: 300, max: 800, step: 10, value: rnd(450, 700, 10) }
+        ],
+        solutionFn: (p) => {
+            const V2 = 2 * p.T2_9 / p.T1_9;
+            return `V₁/T₁ = V₂/T₂  ⇒  V₂ = V₁·T₂/T₁ = 2·${p.T2_9}/${p.T1_9} = ${V2.toFixed(1)} л.\nОтвет: ${V2.toFixed(1)} л.`;
+        },
+        hintFn: (p) => `Изобарный процесс: V₁/T₁ = V₂/T₂.`,
+        draw: (W, H, p, running, simTime) => {
+            const V2 = 2 * p.T2_9 / p.T1_9;
+            const gx = 60, gy = 60, gw = W - 120, gh = H - 120;
+            ctx.strokeStyle = getCssVar('--text-muted'); ctx.lineWidth = 1;
+            ctx.beginPath(); ctx.moveTo(gx, gy); ctx.lineTo(gx, gy+gh); ctx.lineTo(gx+gw, gy+gh); ctx.stroke();
+            ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 3;
+            ctx.beginPath(); ctx.moveTo(gx+20, gy+gh/2); ctx.lineTo(gx+gw-20, gy+gh/2); ctx.stroke();
+            ctx.fillStyle = getCssVar('--text-muted'); ctx.font = '12px Segoe UI';
+            ctx.fillText('V', gx+gw+5, gy+gh); ctx.fillText('p', gx-15, gy+10);
+            ctx.fillText('p = const → изобара', gx+20, gy+gh/2-10);
+            setTele(0, p.T1_9 + ' К');
+            setTele(1, p.T2_9 + ' К');
+            setTele(2, V2.toFixed(1) + ' л');
+            return false;
+        }
+    },
+    {
+        title: "Электричество: закон Ома", topic: "Электричество",
+        mode: "Закон Ома для участка цепи",
+        descriptionFn: (p) => `К резистору R = ${p.R6} Ом приложено напряжение U = ${p.U6} В.`,
+        optionsFn: (p) => {
+            const I = p.U6 / p.R6;
+            return [`I = ${(I * 2).toFixed(2)} А`, `I = ${I.toFixed(2)} А`, `I = ${(I * 0.5).toFixed(2)} А`, `I = ${(I * 10).toFixed(2)} А`];
+        },
+        correctOption: 1,
+        bQuestionFn: (p) => `Найдите силу тока I (в А).`,
+        answerFn: (p) => p.U6 / p.R6,
+        toleranceFn: () => 0.05,
+        teleLabels: ["Напряжение (U)", "Сопротивление (R)", "Ток (I)"],
+        paramsFn: () => [
+            { id: "U6", label: "U (В)", min: 1, max: 24, step: 0.5, value: rnd(2, 20, 1) },
+            { id: "R6", label: "R (Ом)", min: 1, max: 50, step: 1, value: rnd(5, 30, 1) }
+        ],
+        solutionFn: (p) => {
+            const I = p.U6 / p.R6;
+            return `I = U/R = ${p.U6}/${p.R6} = ${I.toFixed(2)} А.\nОтвет: ${I.toFixed(2)} А.`;
+        },
+        hintFn: (p) => `Закон Ома: I = U/R.`,
+        draw: (W, H, p, running, simTime) => {
+            const I = p.U6 / p.R6;
+            const cx = W/2, cy = H/2;
+            ctx.strokeStyle = getCssVar('--bg-panel'); ctx.lineWidth = 3;
+            ctx.beginPath(); ctx.rect(cx-150, cy-70, 300, 140); ctx.stroke();
+            ctx.fillStyle = '#38bdf8'; ctx.fillRect(cx-40, cy-80, 80, 30);
+            ctx.fillStyle = getCssVar('--text-muted'); ctx.font = '14px Segoe UI';
+            ctx.fillText(`I = ${I.toFixed(2)} А`, cx-40, cy-90);
+            setTele(0, p.U6 + ' В');
+            setTele(1, p.R6 + ' Ом');
+            setTele(2, I.toFixed(2) + ' А');
+            return false;
+        }
+    },
+    {
+        title: "Электричество: последовательное соединение", topic: "Электричество",
+        mode: "Последовательное соединение",
+        descriptionFn: (p) => `Резисторы R₁ = ${p.R1_11} Ом и R₂ = ${p.R2_11} Ом последовательно. U = 20 В.`,
+        optionsFn: (p) => {
+            const I = 20 / (p.R1_11 + p.R2_11);
+            return [`I = ${I.toFixed(2)} А`, `I = ${(I * 2).toFixed(2)} А`, `I = ${(I * 0.5).toFixed(2)} А`, `I = ${(I * 5).toFixed(2)} А`];
+        },
+        correctOption: 0,
+        bQuestionFn: (p) => `Найдите силу тока I (в А).`,
+        answerFn: (p) => 20 / (p.R1_11 + p.R2_11),
+        toleranceFn: () => 0.1,
+        teleLabels: ["R общ (Ом)", "U (В)", "I (А)"],
+        paramsFn: () => [
+            { id: "R1_11", label: "R₁ (Ом)", min: 1, max: 20, step: 1, value: rnd(2, 10, 1) },
+            { id: "R2_11", label: "R₂ (Ом)", min: 1, max: 20, step: 1, value: rnd(3, 15, 1) }
+        ],
+        solutionFn: (p) => {
+            const R = p.R1_11 + p.R2_11, I = 20 / R;
+            return `R = R₁ + R₂ = ${R} Ом.\nI = U/R = 20/${R} = ${I.toFixed(2)} А.\nОтвет: ${I.toFixed(2)} А.`;
+        },
+        hintFn: (p) => `При последовательном соединении R = R₁ + R₂, I = U/R.`,
+        draw: (W, H, p, running, simTime) => {
+            const R = p.R1_11 + p.R2_11, I = 20 / R;
+            ctx.fillStyle = getCssVar('--text-muted'); ctx.font = '14px Segoe UI';
+            ctx.fillText(`R общ = ${R} Ом`, 40, 40);
+            ctx.fillText(`I = U/R = 20/${R} = ${I.toFixed(2)} А`, 40, 70);
+            setTele(0, R + ' Ом');
+            setTele(1, '20 В');
+            setTele(2, I.toFixed(2) + ' А');
+            return false;
+        }
+    },
+    {
+        title: "Магнетизм: сила Ампера", topic: "Электричество",
+        mode: "Сила Ампера",
+        descriptionFn: (p) => `Проводник l = 0.5 м с током I = ${p.I12} А в поле B = ${p.B12} Тл перпендикулярно линиям.`,
+        optionsFn: (p) => {
+            const F = p.B12 * p.I12 * 0.5;
+            return [`F = ${F.toFixed(2)} Н`, `F = ${(F * 2).toFixed(2)} Н`, `F = ${(F * 0.5).toFixed(2)} Н`, `F = ${(F * 3).toFixed(2)} Н`];
+        },
+        correctOption: 0,
+        bQuestionFn: (p) => `Найдите силу Ампера F (в Н).`,
+        answerFn: (p) => p.B12 * p.I12 * 0.5,
+        toleranceFn: () => 0.05,
+        teleLabels: ["Ток (I)", "Индукция (B)", "Сила (F)"],
+        paramsFn: () => [
+            { id: "I12", label: "I (А)", min: 0.5, max: 5, step: 0.5, value: rnd(1, 4, 0.5) },
+            { id: "B12", label: "B (Тл)", min: 0.1, max: 1, step: 0.1, value: rnd(0.2, 0.8, 0.1) }
+        ],
+        solutionFn: (p) => {
+            const F = p.B12 * p.I12 * 0.5;
+            return `F = B·I·l·sin90° = ${p.B12}·${p.I12}·0.5 = ${F.toFixed(2)} Н.\nОтвет: ${F.toFixed(2)} Н.`;
+        },
+        hintFn: (p) => `F = B·I·l·sinα, α = 90°.`,
+        draw: (W, H, p, running, simTime) => {
+            const F = p.B12 * p.I12 * 0.5;
+            ctx.fillStyle = getCssVar('--text-muted'); ctx.font = '14px Segoe UI';
+            ctx.fillText(`F = B·I·l = ${p.B12}·${p.I12}·0.5 = ${F.toFixed(2)} Н`, 40, 40);
+            setTele(0, p.I12 + ' А');
+            setTele(1, p.B12 + ' Тл');
+            setTele(2, F.toFixed(2) + ' Н');
+            return false;
+        }
+    },
+    {
+        title: "Оптика: тонкая линза", topic: "Оптика",
+        mode: "Формула тонкой линзы",
+        descriptionFn: (p) => `Предмет на расстоянии d = ${p.d7} см от собирающей линзы с F = ${p.F7} см.`,
+        optionsFn: (p) => {
+            const f = (p.d7 * p.F7) / (p.d7 - p.F7);
+            return [`f = ${(f * 2).toFixed(1)} см`, `f = ${f.toFixed(1)} см`, `f = ${(f * 0.5).toFixed(1)} см`, `f = ${(f * 1.5).toFixed(1)} см`];
+        },
+        correctOption: 1,
+        bQuestionFn: (p) => `Найдите f (в см).`,
+        answerFn: (p) => (p.d7 * p.F7) / (p.d7 - p.F7),
+        toleranceFn: () => 0.5,
+        teleLabels: ["d (см)", "F (см)", "f (см)"],
+        paramsFn: () => [
+            { id: "d7", label: "d (см)", min: 15, max: 80, step: 1, value: rnd(20, 60, 1) },
+            { id: "F7", label: "F (см)", min: 5, max: 25, step: 1, value: rnd(8, 20, 1) }
+        ],
+        solutionFn: (p) => {
+            const f = (p.d7 * p.F7) / (p.d7 - p.F7);
+            return `1/F = 1/d + 1/f  ⇒  1/f = 1/${p.F7} − 1/${p.d7}.\nf = ${f.toFixed(1)} см.\nОтвет: ${f.toFixed(1)} см.`;
+        },
+        hintFn: (p) => `Формула тонкой линзы: 1/F = 1/d + 1/f.`,
+        draw: (W, H, p, running, simTime) => {
+            const f = (p.d7 * p.F7) / (p.d7 - p.F7);
+            const cx = W/2, cy = H/2;
+            ctx.strokeStyle = getCssVar('--bg-panel'); ctx.beginPath(); ctx.moveTo(20, cy); ctx.lineTo(W-20, cy); ctx.stroke();
+            ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 3;
+            ctx.beginPath(); ctx.ellipse(cx, cy, 12, 80, 0, 0, 2*Math.PI); ctx.stroke();
+            setTele(0, p.d7 + ' см');
+            setTele(1, p.F7 + ' см');
+            setTele(2, f.toFixed(1) + ' см');
+            return false;
+        }
+    },
+    {
+        title: "Колебания: маятник", topic: "Механика",
+        mode: "Период математического маятника",
+        descriptionFn: (p) => `Математический маятник длиной L = ${p.L8} м. g = ${p.g8} м/с², π ≈ 3.14.`,
+        optionsFn: (p) => {
+            const T = 2 * Math.PI * Math.sqrt(p.L8 / p.g8);
+            return [`T ≈ ${(T * 0.5).toFixed(2)} с`, `T ≈ ${T.toFixed(2)} с`, `T ≈ ${(T * 2).toFixed(2)} с`, `T ≈ ${(T * 1.5).toFixed(2)} с`];
+        },
+        correctOption: 1,
+        bQuestionFn: (p) => `Найдите период T (в секундах).`,
+        answerFn: (p) => 2 * Math.PI * Math.sqrt(p.L8 / p.g8),
+        toleranceFn: () => 0.2,
+        teleLabels: ["Длина (L)", "Период (T)", "Частота (ν)"],
+        paramsFn: () => [
+            { id: "L8", label: "L (м)", min: 0.2, max: 3, step: 0.1, value: rnd(0.5, 2, 0.1) },
+            { id: "g8", label: "g (м/с²)", min: 1.6, max: 20, step: 0.1, value: 9.8 }
+        ],
+        solutionFn: (p) => {
+            const T = 2 * Math.PI * Math.sqrt(p.L8 / p.g8);
+            return `T = 2π√(L/g) = 6.28·√(${p.L8}/${p.g8}) ≈ ${T.toFixed(2)} с.\nОтвет: ${T.toFixed(2)} с.`;
+        },
+        hintFn: (p) => `Формула Гюйгенса: T = 2π√(L/g).`,
+        draw: (W, H, p, running, simTime) => {
+            const T = 2 * Math.PI * Math.sqrt(p.L8 / p.g8);
+            const pivotX = W/2, pivotY = 60, len = 180;
+            let angle = running ? 0.5 * Math.cos(2 * Math.PI * simTime / T) : 0;
+            ctx.strokeStyle = getCssVar('--bg-panel'); ctx.lineWidth = 2;
+            ctx.beginPath(); ctx.moveTo(pivotX, pivotY); ctx.lineTo(pivotX + len*Math.sin(angle), pivotY + len*Math.cos(angle)); ctx.stroke();
+            ctx.fillStyle = '#22c55e';
+            ctx.beginPath(); ctx.arc(pivotX + len*Math.sin(angle), pivotY + len*Math.cos(angle), 16, 0, 2*Math.PI); ctx.fill();
+            setTele(0, p.L8 + ' м');
+            setTele(1, T.toFixed(2) + ' с');
+            setTele(2, (1/T).toFixed(2) + ' Гц');
+            return false;
+        }
+    },
+    {
+        title: "Квантовая: фотоэффект", topic: "Квантовая",
+        mode: "Уравнение Эйнштейна",
+        descriptionFn: (p) => `Красная граница λкр = ${p.lamK15} нм. Свет λ = ${p.lam15} нм. h = 6.63·10⁻³⁴, c = 3·10⁸.`,
+        optionsFn: (p) => {
+            const Ek = (6.63e-34 * 3e8 / (p.lam15 * 1e-9) - 6.63e-34 * 3e8 / (p.lamK15 * 1e-9)) / 1.6e-19;
+            return [`Ek ≈ ${(Ek * 0.5).toFixed(2)} эВ`, `Ek ≈ ${Ek.toFixed(2)} эВ`, `Ek ≈ ${(Ek * 2).toFixed(2)} эВ`, `Ek ≈ ${(Ek * 0.2).toFixed(2)} эВ`];
+        },
+        correctOption: 1,
+        bQuestionFn: (p) => `Найдите максимальную кинетическую энергию (в эВ).`,
+        answerFn: (p) => (6.63e-34 * 3e8 / (p.lam15 * 1e-9) - 6.63e-34 * 3e8 / (p.lamK15 * 1e-9)) / 1.6e-19,
+        toleranceFn: () => 0.1,
+        teleLabels: ["λ (нм)", "λкр (нм)", "Ek (эВ)"],
+        paramsFn: () => [
+            { id: "lam15", label: "λ (нм)", min: 300, max: 480, step: 10, value: rnd(350, 450, 10) },
+            { id: "lamK15", label: "λкр (нм)", min: 450, max: 700, step: 10, value: rnd(480, 600, 10) }
+        ],
+        solutionFn: (p) => {
+            const Ek = (6.63e-34 * 3e8 / (p.lam15 * 1e-9) - 6.63e-34 * 3e8 / (p.lamK15 * 1e-9)) / 1.6e-19;
+            return `Ek = hc/λ − hc/λкр ≈ ${Ek.toFixed(2)} эВ.\nОтвет: ≈ ${Ek.toFixed(2)} эВ.`;
+        },
+        hintFn: (p) => `Уравнение Эйнштейна: Ek = hc/λ − hc/λкр.`,
+        draw: (W, H, p, running, simTime) => {
+            const Ek = (6.63e-34 * 3e8 / (p.lam15 * 1e-9) - 6.63e-34 * 3e8 / (p.lamK15 * 1e-9)) / 1.6e-19;
+            ctx.fillStyle = getCssVar('--text-muted'); ctx.font = '14px Segoe UI';
+            ctx.fillText(`λ = ${p.lam15} нм`, 40, 40);
+            ctx.fillText(`λкр = ${p.lamK15} нм`, 40, 70);
+            ctx.fillStyle = getCssVar('--accent'); ctx.font = 'bold 20px Segoe UI';
+            ctx.fillText(`Ek ≈ ${Ek.toFixed(2)} эВ`, W/2 - 60, H/2);
+            setTele(0, p.lam15 + ' нм');
+            setTele(1, p.lamK15 + ' нм');
+            setTele(2, Ek.toFixed(2) + ' эВ');
+            return false;
+        }
+    }
+];
+
+/* ================================================================
+   СОСТОЯНИЕ
+   ================================================================ */
+let currentTask = 0;
+let currentTopic = 'Все';
+let animationId = null;
+let simTime = 0;
+let running = false;
+let params = {};
+let aAnswered = false;
+let bAttempts = 0;
+let taskScores = [];
+let taskHistory = [];
+let currentAnswer = 0;
+let currentTolerance = 0;
+let examMode = false;
+let examTasks = [];
+let examIndex = 0;
+let examStartTime = 0;
+let examScore = { a: 0, b: 0 };
+let taskTimerInterval = null;
+let taskTimeLeft = 120;
+
+const canvas = document.getElementById('simCanvas');
+const ctx = canvas.getContext('2d');
+
+function getCssVar(name) {
+    return getComputedStyle(document.body).getPropertyValue(name).trim();
+}
+function setTele(i, val) {
+    document.getElementById('tele' + (i + 1) + '-val').textContent = val;
+}
+
+function drawMiniGraph(x, y, w, h, fn, tMin, tMax, label) {
+    ctx.strokeStyle = getCssVar('--text-muted');
+    ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x, y + h); ctx.lineTo(x + w, y + h); ctx.stroke();
+    ctx.strokeStyle = '#38bdf8';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    for (let i = 0; i <= 50; i++) {
+        const t = tMin + (tMax - tMin) * i / 50;
+        const v = fn(t);
+        const maxV = fn(tMax) || 1;
+        const px = x + (i / 50) * w;
+        const py = y + h - (v / maxV) * h;
+        i === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py);
+    }
+    ctx.stroke();
+    ctx.fillStyle = getCssVar('--text-muted');
+    ctx.font = '11px Segoe UI';
+    ctx.fillText(label, x + 5, y + 12);
+}
+
+/* ================================================================
+   ЗВУК
+   ================================================================ */
+function playTone(freq, duration = 0.15, type = 'sine') {
+    try {
+        const actx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = actx.createOscillator();
+        const gain = actx.createGain();
+        osc.type = type; osc.frequency.value = freq;
+        gain.gain.setValueAtTime(0.15, actx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, actx.currentTime + duration);
+        osc.connect(gain); gain.connect(actx.destination);
+        osc.start(); osc.stop(actx.currentTime + duration);
+    } catch (e) {}
+}
+function playSuccess() { playTone(880, 0.1); setTimeout(() => playTone(1175, 0.15), 100); }
+function playError() { playTone(300, 0.2, 'sawtooth'); }
+
+/* ================================================================
+   КОНФЕТТИ — создаётся на время, потом удаляется
+   ================================================================ */
+function fireConfetti() {
+    const cc = document.createElement('canvas');
+    cc.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index:9999;';
+    cc.width = window.innerWidth;
+    cc.height = window.innerHeight;
+    document.body.appendChild(cc);
+    const cctx = cc.getContext('2d');
+    const particles = [];
+    for (let i = 0; i < 80; i++) {
+        particles.push({
+            x: cc.width / 2, y: cc.height / 2,
+            vx: (Math.random() - 0.5) * 12, vy: (Math.random() - 0.5) * 12,
+            color: ['#38bdf8', '#22c55e', '#f59e0b', '#ef4444', '#8b5cf6'][Math.floor(Math.random() * 5)],
+            size: 4 + Math.random() * 6, life: 1
+        });
+    }
+    let frames = 0;
+    function animate() {
+        cctx.clearRect(0, 0, cc.width, cc.height);
+        particles.forEach(p => {
+            p.x += p.vx; p.y += p.vy; p.vy += 0.3; p.vx *= 0.99; p.life -= 0.015;
+            if (p.life > 0) {
+                cctx.globalAlpha = p.life;
+                cctx.fillStyle = p.color;
+                cctx.fillRect(p.x, p.y, p.size, p.size);
+            }
+        });
+        cctx.globalAlpha = 1;
+        frames++;
+        if (frames < 90) requestAnimationFrame(animate);
+        else cc.remove();
+    }
+    animate();
+}
+
+/* ================================================================
+   LOCALSTORAGE
+   ================================================================ */
+function saveProgress() {
+    localStorage.setItem('physicsTrainer', JSON.stringify({
+        taskScores, taskHistory,
+        theme: document.body.classList.contains('light') ? 'light' : 'dark'
+    }));
+}
+function loadProgress() {
+    try {
+        const data = JSON.parse(localStorage.getItem('physicsTrainer') || '{}');
+        taskScores = (data.taskScores && data.taskScores.length === tasks.length) ? data.taskScores : tasks.map(() => ({ a: 0, b: 0 }));
+        taskHistory = (data.taskHistory && data.taskHistory.length === tasks.length) ? data.taskHistory : tasks.map(() => ({ a: null, b: null }));
+        if (data.theme === 'light') document.body.classList.add('light');
+    } catch (e) {
+        taskScores = tasks.map(() => ({ a: 0, b: 0 }));
+        taskHistory = tasks.map(() => ({ a: null, b: null }));
+    }
+}
+
+/* ================================================================
+   СЧЁТ
+   ================================================================ */
+const POINTS_A = 1, POINTS_B = 2;
+
+function getTotalScore() { return taskScores.reduce((s, x) => s + x.a + x.b, 0); }
+
+function updateScoreDisplay() {
+    document.getElementById('score-total').textContent = getTotalScore();
+    const badge = document.getElementById('score-badge');
+    badge.classList.remove('pulse'); void badge.offsetWidth; badge.classList.add('pulse');
+    document.getElementById('score-a-task').textContent = `${taskScores[currentTask].a} / ${POINTS_A}`;
+    document.getElementById('score-b-task').textContent = `${taskScores[currentTask].b} / ${POINTS_B}`;
+    document.getElementById('history-a').textContent = taskHistory[currentTask].a === null ? '—' : (taskHistory[currentTask].a === 1 ? '✅ с 1-й попытки' : '❌ не решено');
+    document.getElementById('history-b').textContent = taskHistory[currentTask].b === null ? '—' : `✅ со ${taskHistory[currentTask].b}-й попытки`;
+    document.querySelectorAll('.tab-btn').forEach((btn, i) => {
+        if (i < tasks.length) {
+            const s = taskScores[i];
+            btn.classList.toggle('done', s.a === POINTS_A && s.b === POINTS_B);
+        }
+    });
+    saveProgress();
+}
+
+function awardPoints(type) {
+    if (type === 'a' && taskScores[currentTask].a === 0) {
+        taskScores[currentTask].a = POINTS_A;
+        taskHistory[currentTask].a = 1;
+        updateScoreDisplay(); return true;
+    }
+    if (type === 'b' && taskScores[currentTask].b === 0) {
+        taskScores[currentTask].b = POINTS_B;
+        taskHistory[currentTask].b = bAttempts;
+        updateScoreDisplay(); return true;
+    }
+    return false;
+}
+
+function resetScore() {
+    if (!confirm('Сбросить все набранные баллы?')) return;
+    taskScores = tasks.map(() => ({ a: 0, b: 0 }));
+    taskHistory = tasks.map(() => ({ a: null, b: null }));
+    updateScoreDisplay();
+    switchTask(currentTask);
+}
+
+/* ================================================================
+   ТЕМА
+   ================================================================ */
+function toggleTheme() {
+    document.body.classList.toggle('light');
+    document.getElementById('theme-btn').textContent = document.body.classList.contains('light') ? '☀️ Тема' : '🌙 Тема';
+    saveProgress();
+    draw();
+}
+
+/* ================================================================
+   ТАЙМЕР ЗАДАЧИ
+   ================================================================ */
+function startTaskTimer() {
+    clearInterval(taskTimerInterval);
+    taskTimeLeft = 120;
+    updateTimerDisplay();
+    taskTimerInterval = setInterval(() => {
+        taskTimeLeft--;
+        updateTimerDisplay();
+        if (taskTimeLeft <= 0) {
+            clearInterval(taskTimerInterval);
+            if (!aAnswered) checkAnswerA(-1, true);
+        }
+    }, 1000);
+}
+function updateTimerDisplay() {
+    const m = Math.floor(taskTimeLeft / 60);
+    const s = taskTimeLeft % 60;
+    const el = document.getElementById('timer-display');
+    el.textContent = `⏱ Время на задачу: ${m}:${s.toString().padStart(2, '0')}`;
+    el.className = 'timer' + (taskTimeLeft < 30 ? ' warning' : '');
+}
+
+/* ================================================================
+   ЭКСПОРТ ОТЧЁТА
+   ================================================================ */
+function exportReport() {
+    let report = `ОТЧЁТ О ПРОХОЖДЕНИИ ТРЕНАЖЁРА\n`;
+    report += `Автор проекта: Ситник Христина Николаевна\n`;
+    report += `Дата: ${new Date().toLocaleString('ru-RU')}\n`;
+    report += `${'='.repeat(50)}\n\n`;
+    let total = 0;
+    tasks.forEach((t, i) => {
+        const s = taskScores[i], h = taskHistory[i];
+        total += s.a + s.b;
+        report += `${i + 1}. ${t.title} [${t.topic}]\n`;
+        report += `   Часть A: ${s.a > 0 ? '✅ решено' : '❌ не решено'}\n`;
+        report += `   Часть B: ${s.b > 0 ? `✅ со ${h.b}-й попытки` : '❌ не решено'}\n`;
+        report += `   Баллов: ${s.a + s.b} / 3\n\n`;
+    });
+    report += `${'='.repeat(50)}\n`;
+    report += `ИТОГО: ${total} из ${tasks.length * 3} баллов\n`;
+    const blob = new Blob([report], { type: 'text/plain;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = `отчёт_физика_${new Date().toISOString().slice(0, 10)}.txt`;
+    a.click();
+    URL.revokeObjectURL(url);
+}
+
+/* ================================================================
+   ОЗВУЧКА
+   ================================================================ */
+function speakTask() {
+    if (!('speechSynthesis' in window)) { alert('Озвучка не поддерживается.'); return; }
+    speechSynthesis.cancel();
+    const task = tasks[currentTask];
+    const text = task.descriptionFn(params) + ' ' + task.bQuestionFn(params);
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = 'ru-RU'; u.rate = 0.95;
+    speechSynthesis.speak(u);
+}
+
+/* ================================================================
+   ЭКЗАМЕН
+   ================================================================ */
+function startExam() {
+    examMode = true;
+    examTasks = [...tasks].sort(() => Math.random() - 0.5).slice(0, 10);
+    examIndex = 0;
+    examScore = { a: 0, b: 0 };
+    examStartTime = Date.now();
+    showExamModal();
+}
+
+function showExamModal() {
+    const modal = document.getElementById('exam-modal');
+    const title = document.getElementById('exam-title');
+    const content = document.getElementById('exam-content');
+    modal.classList.add('show');
+
+    if (examIndex >= examTasks.length) {
+        const elapsed = Math.floor((Date.now() - examStartTime) / 1000);
+        const min = Math.floor(elapsed / 60), sec = elapsed % 60;
+        const maxScore = examTasks.length * 3;
+        const totalScore = examScore.a + examScore.b;
+        const pct = Math.round(totalScore / maxScore * 100);
+        title.textContent = '🎓 Экзамен завершён';
+        content.innerHTML = `
+            <div class="exam-stats">
+                <div>Часть A: <strong>${examScore.a} / ${examTasks.length}</strong></div>
+                <div>Часть B: <strong>${examScore.b} / ${examTasks.length * 2}</strong></div>
+                <div>Итого: <strong>${totalScore} / ${maxScore}</strong> (${pct}%)</div>
+                <div>Время: ${min}:${sec.toString().padStart(2, '0')}</div>
+            </div>
+            <p style="color:var(--text-muted); margin-bottom:15px;">${pct >= 70 ? '✅ Отличный результат!' : pct >= 50 ? '👍 Хорошо, но есть над чем работать.' : '📚 Стоит повторить теорию и попробовать снова.'}</p>
+            <button class="action btn-reset" onclick="closeExam()">Закрыть</button>
+        `;
+        examMode = false;
+        return;
+    }
+
+    const task = examTasks[examIndex];
+    const p = {};
+    task.paramsFn().forEach(x => p[x.id] = x.value);
+    const options = task.optionsFn(p);
+    params = p;
+
+    title.textContent = `🎓 Экзамен: вопрос ${examIndex + 1} / ${examTasks.length}`;
+    content.innerHTML = `
+        <div class="exam-timer" id="exam-timer">⏱ 30:00</div>
+        <div class="task-text" style="margin-bottom:15px;">${task.descriptionFn(p)}</div>
+        <div class="part-a" style="margin-bottom:15px;">
+            <div class="part-label">ЧАСТЬ A — 1 балл</div>
+            ${options.map((o, i) => `<label class="option" data-i="${i}"><input type="radio" name="exam-a" value="${i}"><span>${o}</span></label>`).join('')}
+        </div>
+        <div class="part-b">
+            <div class="part-label">ЧАСТЬ B — 2 балла</div>
+            <div class="answer-box">
+                <input type="number" id="exam-answer" placeholder="Ответ..." step="any">
+            </div>
+        </div>
+        <button class="action btn-play" onclick="submitExamAnswer()">Ответить и далее</button>
+        <button class="action btn-reset" onclick="closeExam()">Выйти из экзамена</button>
+    `;
+    content.querySelectorAll('.option').forEach(el => {
+        el.addEventListener('click', () => {
+            el.parentElement.querySelectorAll('.option').forEach(o => o.style.borderColor = '');
+            el.style.borderColor = 'var(--accent)';
+            el.querySelector('input').checked = true;
+        });
+    });
+
+    clearInterval(window.examTimerInt);
+    const examEnd = examStartTime + 30 * 60 * 1000;
+    window.examTimerInt = setInterval(() => {
+        const left = Math.max(0, examEnd - Date.now());
+        const m = Math.floor(left / 60000), s = Math.floor((left % 60000) / 1000);
+        const el = document.getElementById('exam-timer');
+        if (el) el.textContent = `⏱ ${m}:${s.toString().padStart(2, '0')}`;
+        if (left <= 0) { clearInterval(window.examTimerInt); submitExamAnswer(true); }
+    }, 1000);
+}
+
+function submitExamAnswer(timeout = false) {
+    const task = examTasks[examIndex];
+    const p = {};
+    task.paramsFn().forEach(x => p[x.id] = x.value);
+    const answer = task.answerFn(p);
+    const tol = task.toleranceFn(p);
+
+    const selectedA = document.querySelector('input[name="exam-a"]:checked');
+    if (selectedA && parseInt(selectedA.value) === task.correctOption && !timeout) examScore.a += 1;
+
+    const bVal = parseFloat((document.getElementById('exam-answer')?.value || '').replace(',', '.'));
+    if (!isNaN(bVal) && Math.abs(bVal - answer) <= tol && !timeout) examScore.b += 2;
+
+    examIndex++;
+    clearInterval(window.examTimerInt);
+    showExamModal();
+}
+
+function closeExam() {
+    examMode = false;
+    clearInterval(window.examTimerInt);
+    document.getElementById('exam-modal').classList.remove('show');
+    updateScoreDisplay();
+}
+
+/* ================================================================
+   UI
+   ================================================================ */
+function buildFilters() {
+    const filtersEl = document.getElementById('filters');
+    filtersEl.innerHTML = '';
+    ['Все', ...TOPICS].forEach(topic => {
+        const btn = document.createElement('button');
+        btn.className = 'filter-btn' + (topic === 'Все' ? ' active' : '');
+        btn.textContent = topic;
+        btn.onclick = () => {
+            currentTopic = topic;
+            document.querySelectorAll('.filter-btn').forEach(b => b.classList.toggle('active', b === btn));
+            buildTabs();
+        };
+        filtersEl.appendChild(btn);
+    });
+}
+
+function buildTabs() {
+    const tabsEl = document.getElementById('tabs');
+    tabsEl.innerHTML = '';
+    let firstIndex = -1;
+    tasks.forEach((t, i) => {
+        if (currentTopic !== 'Все' && t.topic !== currentTopic) return;
+        if (firstIndex === -1) firstIndex = i;
+        const btn = document.createElement('button');
+        btn.className = 'tab-btn' + (i === currentTask ? ' active' : '');
+        btn.textContent = t.title;
+        btn.onclick = () => switchTask(i);
+        tabsEl.appendChild(btn);
+    });
+    if (firstIndex !== -1 && (currentTopic !== 'Все' && tasks[currentTask].topic !== currentTopic)) {
+        switchTask(firstIndex);
+    }
+}
+
+function buildControls() {
+    const container = document.getElementById('controls-container');
+    container.innerHTML = '';
+    const task = tasks[currentTask];
+    task.paramsFn().forEach(p => {
+        const group = document.createElement('div');
+        group.className = 'control-group';
+        group.innerHTML = `
+            <label>${p.label} <span id="val-${p.id}">${p.value}</span></label>
+            <input type="range" data-param="${p.id}" min="${p.min}" max="${p.max}" step="${p.step}" value="${p.value}">
+        `;
+        container.appendChild(group);
+        const input = group.querySelector('input');
+        const span = group.querySelector(`#val-${p.id}`);
+        input.addEventListener('input', () => {
+            span.textContent = input.value;
+            updateParams();
+            refreshTaskData();
+            if (!running) draw();
+        });
+    });
+    const btnGroup = document.createElement('div');
+    btnGroup.className = 'btn-group';
+    btnGroup.innerHTML = `
+        <button class="action btn-play" onclick="startSim()">▶ Запустить</button>
+        <button class="action btn-reset" onclick="resetSim()">⟲ Сбросить</button>
+        <button class="action btn-speak" onclick="speakTask()">🔊 Прослушать</button>
+    `;
+    container.appendChild(btnGroup);
+}
+
+function updateParams() {
+    params = {};
+    tasks[currentTask].paramsFn().forEach(p => {
+        const el = document.querySelector(`input[data-param="${p.id}"]`);
+        params[p.id] = el ? parseFloat(el.value) : p.value;
+    });
+}
+
+function refreshTaskData() {
+    const task = tasks[currentTask];
+    document.getElementById('task-desc').textContent = task.descriptionFn(params);
+    document.querySelector('.part-b .part-label').textContent = `ЧАСТЬ B — 2 балла: ` + task.bQuestionFn(params);
+    document.getElementById('hint-content').textContent = task.hintFn(params);
+    currentAnswer = task.answerFn(params);
+    currentTolerance = task.toleranceFn(params);
+}
+
+function buildOptions() {
+    const container = document.getElementById('options-container');
+    container.innerHTML = '';
+    aAnswered = false;
+    const task = tasks[currentTask];
+    const options = task.optionsFn(params);
+    options.forEach((opt, i) => {
+        const label = document.createElement('label');
+        label.className = 'option';
+        label.innerHTML = `<input type="radio" name="option-a" value="${i}"><span>${opt}</span>`;
+        label.addEventListener('click', () => checkAnswerA(i));
+        container.appendChild(label);
+    });
+}
+
+function checkAnswerA(index, timeout = false) {
+    if (aAnswered) return;
+    aAnswered = true;
+    const task = tasks[currentTask];
+    const fb = document.getElementById('feedback-a');
+    document.querySelectorAll('#options-container .option').forEach((el, i) => {
+        el.classList.add('locked');
+        if (i === task.correctOption) el.classList.add('correct');
+        if (i === index && i !== task.correctOption) el.classList.add('wrong');
+    });
+    if (index === task.correctOption && !timeout) {
+        awardPoints('a');
+        fb.className = 'feedback ok';
+        fb.textContent = `✅ Верно! +${POINTS_A} балл`;
+        playSuccess(); fireConfetti();
+    } else {
+        fb.className = 'feedback err';
+        fb.textContent = timeout ? '⏰ Время вышло!' : `❌ Неверно. Правильно: ${task.optionsFn(params)[task.correctOption]}`;
+        playError();
+    }
+}
+
+function switchTask(index) {
+    currentTask = index;
+    buildTabs();
+    const task = tasks[index];
+    document.getElementById('sim-title').textContent = task.mode;
+    document.getElementById('sim-mode').textContent = task.topic;
+    document.getElementById('tele1-label').textContent = task.teleLabels[0];
+    document.getElementById('tele2-label').textContent = task.teleLabels[1];
+    document.getElementById('tele3-label').textContent = task.teleLabels[2];
+    document.getElementById('feedback-a').className = 'feedback';
+    document.getElementById('feedback-a').textContent = '';
+    document.getElementById('feedback-b').className = 'feedback';
+    document.getElementById('feedback-b').textContent = '';
+    document.getElementById('user-answer').value = '';
+    document.getElementById('solution-text').style.display = 'none';
+    document.getElementById('hint-text').classList.remove('show');
+    bAttempts = 0;
+    buildControls();
+    updateParams();
+    refreshTaskData();
+    document.getElementById('solution-text').textContent = task.solutionFn(params);
+    buildOptions();
+    resetSim();
+    updateScoreDisplay();
+    startTaskTimer();
+}
+
+function checkAnswerB() {
+    const input = document.getElementById('user-answer');
+    const fb = document.getElementById('feedback-b');
+    const val = parseFloat(input.value.replace(',', '.'));
+    if (isNaN(val)) { fb.className = 'feedback err'; fb.textContent = '⚠️ Введите число.'; return; }
+    bAttempts++;
+    if (Math.abs(val - currentAnswer) <= currentTolerance) {
+        const firstTime = awardPoints('b');
+        fb.className = 'feedback ok';
+        fb.textContent = firstTime ? `✅ Верно! +${POINTS_B} балла` : `✅ Верно! (уже начислено)`;
+        playSuccess(); fireConfetti();
+    } else {
+        fb.className = 'feedback err';
+        fb.textContent = `❌ Неверно (попытка ${bAttempts}). Ваш ответ: ${val}.`;
+        playError();
+        if (bAttempts >= 2) document.getElementById('hint-text').classList.add('show');
+    }
+}
+
+function toggleSolution() {
+    const el = document.getElementById('solution-text');
+    el.style.display = el.style.display === 'block' ? 'none' : 'block';
+}
+
+/* ================================================================
+   СИМУЛЯЦИЯ
+   ================================================================ */
+function draw() {
+    const W = canvas.width, H = canvas.height;
+    ctx.clearRect(0, 0, W, H);
+    if (!tasks[currentTask] || !tasks[currentTask].draw) return;
+    const stop = tasks[currentTask].draw(W, H, params, running, simTime);
+    if (stop) running = false;
+}
+
+function startSim() {
+    cancelAnimationFrame(animationId);
+    updateParams();
+    refreshTaskData();
+    simTime = 0; running = true;
+    animate();
+}
+function resetSim() {
+    cancelAnimationFrame(animationId);
+    running = false; simTime = 0;
+    updateParams();
+    draw();
+}
+function animate() {
+    if (!running) return;
+    simTime += 0.02;
+    draw();
+    if (running) animationId = requestAnimationFrame(animate);
+}
+
+/* ================================================================
+   ИНИЦИАЛИЗАЦИЯ
+   ================================================================ */
+window.addEventListener('load', () => {
+    loadProgress();
+    document.getElementById('theme-btn').textContent = document.body.classList.contains('light') ? '☀️ Тема' : '🌙 Тема';
+    buildFilters();
+    buildTabs();
+    switchTask(0);
+    window.addEventListener('resize', () => {
+        if (!running) draw();
+    });
+});
+</script>
+</body>
+</html>
